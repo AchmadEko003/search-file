@@ -1,3 +1,5 @@
+use std::{io::stdin};
+
 struct FileInfo {
     path: String,
     is_directory: bool,
@@ -6,10 +8,23 @@ struct FileInfo {
 }
 
 fn main() {
+    let mut file_name = String::new();
+    let mut current_path = std::path::PathBuf::new();
+    
+    stdin().read_line(&mut file_name).expect("Failed to read line");
+
+    current_path = match std::env::current_dir() {
+        Ok(path) => path,
+        Err(e) => {
+            eprintln!("Error getting current directory: {}", e);
+            return;
+        }
+    };
+
     let output = std::process::Command::new(check_locate_linux())
         .arg("-i")
-        .arg("cantarela")
-        .current_dir("/home/madko/Downloads")
+        .arg(file_name.trim())
+        .current_dir(current_path)
         .output()
         .expect("Failed to execute command");
 
